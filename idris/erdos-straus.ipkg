@@ -4,6 +4,14 @@ authors = "Ahmad Parr"
 brief = "Sovereign verification kernel: entropy-bounded DSS oracle for AGI trust anchoring"
 
 sourcedir = "."
-modules = ErdosStraus, SovereignKernel
+modules = ErdosStraus,
+          AgentModel,
+          WORM_Audit,
+          Reasoning_IDL,
+          SovereignKernel,
+          FlightTypes,
+          FlightKernel,
+          FlightWORM,
+          FlightGate
 
 depends = base, contrib

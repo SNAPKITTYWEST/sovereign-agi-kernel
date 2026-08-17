@@ -9,6 +9,8 @@ Per the Sovereign Trust Deed and HyperKitty Constraint DSL:
 | `/models/` | Unverifiable weights | STATIC_DECLARATION_ONLY — all constraints must be types, not learned parameters |
 | `/data/` | External datasets | Local_First_Sovereign_OS requires air-gapped builds. External data breaks sovereignty |
 | `/scripts/*.py` calling kernel directly | Untyped access | Refinement predicates require Idris 2 type system. Python/JS bypass invalidates proofs |
+| Untyped code importing `FlightKernel` directly | Flight gate bypass | All flight requests MUST route through `FlightGate.idr`. Direct access bypasses envelope protection and WORM audit |
+| Manually constructing `FlightState` with unchecked bounds | Envelope violation | Use only the verified constructors — out-of-envelope states are uninhabited by design |
 | `sorry` in kernel modules | Incomplete proof | ValidationProof == true requires zero sorry. Any sorry = untrusted artifact |
 | `assert_total` in kernel | Escape hatch | Totality is the entropy bound. assert_total circumvents it |
 | `%partial` anywhere | Divergence risk | Entropy <= 0.20 means termination is guaranteed. Partiality violates this |

@@ -138,21 +138,22 @@ chainLength {n} _ = n
 --------------------------------------------------------------------
 
 -- Gate a claim through the full verification pipeline
-sovereignGate : Agent -> Claim -> (Vect n Nat -> Bool) -> Vect n Nat ->
-                Either String AuditEntry
-sovereignGate ag claim verifier input =
-  if not ag.trusted then Left "Agent not trusted"
-  else if ag.entropy > MaxEntropy then Left "Entropy exceeded"
-  else
-    let result = if verifier input
-                 then Proven claim (foldl (\a, x => a * 31 + x) 0 (toList input))
-                 else Rejected claim "Verification failed"
-        entry = MkAuditEntry 0 ag.agentId claim result
-                  (foldl (\a, x => a * 31 + x) 0 (toList input))
-                  (case result of
-                     Proven _ h => h
-                     Rejected _ _ => 0)
-    in Right entry
+-- Fixed: trust and entropy are proved by the type of ag, not checked at runtime.
+-- Agent Active Trusted carries the proof — no runtime guard needed.
+sovereignGate : (ag : AgentModel.Agent Active Trusted) ->
+                Claim ->
+                (Vect n Nat -> Bool) ->
+                Vect n Nat ->
+                AuditEntry
+sovereignGate (MkActiveAgent agId _ _) claim verifier input =
+  let inputH = foldl (\a, x => a * 31 + x) 0 (toList input)
+      result  = if verifier input
+                then Proven claim (inputH * 7 + 1)
+                else Rejected claim "Verification failed"
+      outputH = case result of
+                  Proven _ h => h
+                  Rejected _ _ => 0
+  in MkAuditEntry agId agId claim result inputH outputH
 
 --------------------------------------------------------------------
 -- EXAMPLE: end-to-end verified reasoning

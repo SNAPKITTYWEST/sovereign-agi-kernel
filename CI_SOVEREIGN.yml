@@ -28,8 +28,15 @@ forbidden_check:
       fi
     # No sorry/believe_me in kernel (except ErdosStraus.idr which uses believe_me for omega proofs)
     - |
-      if grep -n "sorry" Idris/AgentModel.idr Idris/WORM_Audit.idr Idris/Reasoning_IDL.idr Idris/SovereignKernel.idr 2>/dev/null; then
+      if grep -n "sorry" idris/AgentModel.idr idris/WORM_Audit.idr idris/Reasoning_IDL.idr idris/SovereignKernel.idr idris/FlightTypes.idr idris/FlightKernel.idr idris/FlightWORM.idr idris/FlightGate.idr 2>/dev/null; then
         echo "FORBIDDEN: sorry found in sovereign kernel modules"
+        exit 1
+      fi
+    # No direct FlightKernel imports from unverified code (must use FlightGate)
+    - |
+      if grep -r "import FlightKernel\|import FlightTypes\|import FlightWORM" --include="*.py" --include="*.js" --include="*.mjs" .; then
+        echo "FORBIDDEN: Untyped code bypasses FlightGate"
+        echo "Use FlightGate.idr interface for all flight requests"
         exit 1
       fi
     - echo "=== FORBIDDEN ZONE: CLEAR ==="
